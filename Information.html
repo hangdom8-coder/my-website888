@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systematic Exam Results - Final Version</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Kantumruy+Pro:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary-blue: #1a61f2;
+            --dark-blue: #124ec7;
+            --btn-home: #3a1df5;
+            --white: #ffffff;
+            --black: #1500ff;
+            --pass-bg: #001aff;
+            --pass-text: #ffffff;
+            --fail-bg: #1e00ff;
+            --fail-text: #ffffff;
+            --retake-bg: #f59e0b; /* Amber/Orange for Retake */
+            --retake-text: #ffffff;
+        }
+
+        body {
+            background-color: var(--primary-blue);
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation Bar */
+        .top-bar {
+            width: 100%;
+            background: var(--white);
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            border-bottom: 4px solid #0056b3;
+        }
+
+        .home-btn {
+            background: var(--btn-home);
+            color: var(--white);
+            border: none;
+            padding: 8px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* Main Card */
+        .card {
+            width: 90%;
+            max-width: 650px;
+            background: var(--white);
+            border-radius: 20px;
+            margin: 40px 0;
+            padding: 45px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .card-header h1 {
+            color: var(--btn-home);
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .card-header p {
+            font-size: 1rem;
+            color: var(--black);
+            font-weight: 500;
+        }
+
+        .form-group { margin-bottom: 25px; }
+
+        label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--black);
+            margin-bottom: 10px;
+            font-family: 'Kantumruy Pro', serif;
+        }
+
+        input {
+            width: 100%;
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            padding: 18px 20px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input::placeholder { color: rgba(255, 255, 255, 0.75); }
+        input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .score-hint {
+            font-size: 1rem;
+            color: var(--black);
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        /* Divider */
+        .divider-container {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+        }
+        .divider-line { flex: 1; height: 1px; background: #ccc; }
+        .divider-text {
+            padding: 0 15px;
+            color: var(--primary-blue);
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Total Score Boxes */
+        .total-display-container {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2px;
+            margin-bottom: 25px;
+        }
+
+        .total-box {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 18px;
+            text-align: center;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Action Buttons Row */
+        .action-row {
+            display: flex;
+            gap: 2px;
+        }
+
+        .total-btn {
+            flex: 1;
+            background: var(--primary-blue);
+            color: var(--white);
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.6rem;
+            border: none;
+            padding: 15px;
+            cursor: pointer;
+        }
+
+        /* Dropdown Menu Style */
+        .dropdown { position: relative; }
+        .drop-btn {
+            background: var(--primary-blue);
+            color: white;
+            font-size: 1.5rem;
+            border: none;
+            padding: 0 15px;
+            height: 100%;
+            cursor: pointer;
+            border-left: 1px solid rgba(255,255,255,0.2);
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            min-width: 180px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+        .dropdown-content a {
+            color: #dc2626;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-weight: bold;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+        }
+        .dropdown-content a:hover { background: #f8fafc; }
+        .show { display: block !important; }
+
+        /* Result Area Styling */
+        .result-banner {
+            margin-top: 25px;
+            padding: 20px 25px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-family: 'DM Sans', sans-serif;
+        }
+        
+        .pass-banner { background: var(--pass-bg); border: 1px solid #0033cc; color: var(--pass-text); }
+        .fail-banner { background: var(--fail-bg); border: 1px solid #1a1a1a; color: var(--fail-text); }
+        .retake-banner { background: var(--retake-bg); border: 1px solid #b45309; color: var(--retake-text); }
+
+        .res-details {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        .res-msg {
+            font-size: 1.15rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="index.html" class="home-btn">Home</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h1>Systematic exam results</h1>
+            <p>Enter student information and scores after the exam.</p>
+        </div>
+
+        <form id="examForm" novalidate>
+            <div class="form-group">
+                <label>Student Name : ឈ្មោះរបស់សិស្ស</label>
+                <input type="text" id="name" placeholder="Student Name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Absent Student : អវត្តមានរបស់និស្សិត</label>
+                <input type="number" id="absent" placeholder="Absent" oninput="checkAbsent()" required>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>MIDTERM</label>
+                    <input type="number" id="midterm" placeholder="MIDTERM" oninput="validateScore(this, 40)">
+                    <div class="score-hint">Out of 40</div>
+                </div>
+                <div class="form-group">
+                    <label>FINAL</label>
+                    <input type="number" id="final" placeholder="FINAL" oninput="validateScore(this, 60)">
+                    <div class="score-hint">Out of 60</div>
+                </div>
+            </div>
+
+            <div class="divider-container">
+                <div class="divider-line"></div>
+                <div class="divider-text">TOTAL SCORE</div>
+                <div class="divider-line"></div>
+            </div>
+
+            <div class="total-display-container">
+                <div class="total-box">MIDTERM + Final =</div>
+                <div class="total-box" id="total-score-val">0</div>
+            </div>
+
+            <div class="action-row">
+                <button type="submit" class="total-btn">Total</button>
+                <div class="dropdown">
+                    <button type="button" class="drop-btn" onclick="toggleMenu(event)">⋮</button>
+                    <div id="myDropdown" class="dropdown-content">
+                        <a href="#" onclick="clearData(event)">🗑 លុបទិន្នន័យ (Delete)</a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-area"></div>
+        </form>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById('name');
+        const absentInput = document.getElementById('absent');
+        const midtermInput = document.getElementById('midterm');
+        const finalInput = document.getElementById('final');
+        const totalDisplay = document.getElementById('total-score-val');
+        const resultArea = document.getElementById('result-area');
+        const dropdown = document.getElementById("myDropdown");
+
+        function validateScore(input, max) {
+            let val = parseFloat(input.value);
+            if (val > max) input.value = max;
+            if (val < 0) input.value = 0;
+            updateTotal();
+        }
+
+        function updateTotal() {
+            const m = parseFloat(midtermInput.value) || 0;
+            const f = parseFloat(finalInput.value) || 0;
+            totalDisplay.textContent = (m + f).toFixed(2);
+        }
+
+        function checkAbsent() {
+            const abs = parseInt(absentInput.value) || 0;
+            if (abs >= 10) {
+                midtermInput.disabled = true;
+                finalInput.disabled = true;
+                midtermInput.value = '';
+                finalInput.value = '';
+                totalDisplay.textContent = '0';
+            } else {
+                midtermInput.disabled = false;
+                finalInput.disabled = false;
+                updateTotal();
+            }
+        }
+
+        function toggleMenu(e) {
+            e.stopPropagation();
+            dropdown.classList.toggle("show");
+        }
+
+        window.onclick = function() {
+            dropdown.classList.remove("show");
+        }
+
+        function clearData(e) {
+            e.preventDefault();
+            document.getElementById('examForm').reset();
+            totalDisplay.textContent = '0';
+            resultArea.innerHTML = '';
+            checkAbsent();
+        }
+
+        document.getElementById('examForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            if(!nameInput.value || absentInput.value === "") {
+                alert("សូមបំពេញឈ្មោះ និងចំនួនអវត្តមាន!");
+                return;
+            }
+
+            const name = nameInput.value.toUpperCase();
+            const abs = parseInt(absentInput.value) || 0;
+            const m = parseFloat(midtermInput.value) || 0;
+            const f = parseFloat(finalInput.value) || 0;
+            const total = m + f;
+
+            let statusClass = ''; 
+            let message = '';
+
+            // Priority 1: High Absence
+            if (abs >= 10) {
+                statusClass = 'fail-banner';
+                message = `❌ You fail due to high absence!`;
+            } 
+            // Priority 2: Midterm < 20
+            else if (m < 20) {
+                statusClass = 'fail-banner';
+                message = `⚠️ You fail due to Midterm score < 20! (Midterm: ${m})`;
+            } 
+            // Priority 3: Retake Condition (Midterm >= 20 and Total < 60)
+            else if (total < 60) {
+                statusClass = 'retake-banner';
+                message = `🔄 Students must take exams in their subjects. (Total: ${total})`;
+            }
+            // Priority 4: Pass
+            else {
+                statusClass = 'pass-banner';
+                message = `🎉 You pass the exam! (Total: ${total})`;
+            }
+
+            resultArea.innerHTML = `
+                <div class="result-banner ${statusClass}">
+                    <div class="res-details">${name} &nbsp;·&nbsp; ABSENT: ${abs} DAYS &nbsp;·&nbsp; TOTAL: ${total} </div>
+                    <div class="res-msg">${message}</div>
+                </div>
+            `;
+        };
+    </script>
+</body>
+</html>
